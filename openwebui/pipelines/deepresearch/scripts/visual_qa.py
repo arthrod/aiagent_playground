@@ -13,6 +13,7 @@ from PIL import Image
 from transformers import AutoProcessor
 
 from smolagents import Tool, tool
+from security import safe_requests
 
 
 load_dotenv(override=True)
@@ -74,7 +75,7 @@ def encode_image(image_path):
         }
 
         # Send a HTTP request to the URL
-        response = requests.get(image_path, **request_kwargs)
+        response = safe_requests.get(image_path, **request_kwargs)
         response.raise_for_status()
         content_type = response.headers.get("content-type", "")
 
