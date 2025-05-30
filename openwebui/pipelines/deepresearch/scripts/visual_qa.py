@@ -74,7 +74,7 @@ def encode_image(image_path):
         }
 
         # Send a HTTP request to the URL
-        response = requests.get(image_path, **request_kwargs)
+        response = requests.get(image_path, **request_kwargs, timeout=60)
         response.raise_for_status()
         content_type = response.headers.get("content-type", "")
 
@@ -175,7 +175,7 @@ def visualizer(image_path: str, question: Optional[str] = None) -> str:
         ],
         "max_tokens": 1000,
     }
-    response = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload)
+    response = requests.post("https://api.openai.com/v1/chat/completions", headers=headers, json=payload, timeout=60)
     try:
         output = response.json()["choices"][0]["message"]["content"]
     except Exception:

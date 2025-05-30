@@ -230,7 +230,7 @@ class SimpleTextBrowser:
         
         # Make the GET request to the Google Custom Search API
         url = "https://www.googleapis.com/customsearch/v1"
-        response = requests.get(url, params=params)
+        response = requests.get(url, params=params, timeout=60)
         response.raise_for_status()  # Raise an exception for HTTP errors
         results = response.json()
         
@@ -297,7 +297,7 @@ class SimpleTextBrowser:
         }
 
         # Send the GET request to Bing Web Search API.
-        response = requests.get("https://api.bing.microsoft.com/v7.0/search", headers=headers, params=params)
+        response = requests.get("https://api.bing.microsoft.com/v7.0/search", headers=headers, params=params, timeout=60)
         if response.status_code != 200:
             raise Exception(f"Bing Search API request failed with status code {response.status_code}.")
 
@@ -427,7 +427,7 @@ class SimpleTextBrowser:
                 request_kwargs["stream"] = True
 
                 # Send a HTTP request to the URL
-                response = requests.get(url, **request_kwargs)
+                response = requests.get(url, **request_kwargs, timeout=60)
                 response.raise_for_status()
 
                 # If the HTTP request was successful
@@ -576,7 +576,7 @@ DO NOT use this tool for .pdf or .txt or .htm files: for these types of files us
     def forward(self, url: str) -> str:
         if "arxiv" in url:
             url = url.replace("abs", "pdf")
-        response = requests.get(url)
+        response = requests.get(url, timeout=60)
         content_type = response.headers.get("content-type", "")
         extension = mimetypes.guess_extension(content_type)
         if extension and isinstance(extension, str):
@@ -612,8 +612,8 @@ class ArchiveSearchTool(Tool):
     def forward(self, url, date) -> str:
         no_timestamp_url = f"https://archive.org/wayback/available?url={url}"
         archive_url = no_timestamp_url + f"&timestamp={date}"
-        response = requests.get(archive_url).json()
-        response_notimestamp = requests.get(no_timestamp_url).json()
+        response = requests.get(archive_url, timeout=60).json()
+        response_notimestamp = requests.get(no_timestamp_url, timeout=60).json()
         if "archived_snapshots" in response and "closest" in response["archived_snapshots"]:
             closest = response["archived_snapshots"]["closest"]
             print("Archive found!", closest)
